@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProduct, taka } from "@/lib/catalog";
-import { Placeholder } from "@/components/ProductCard";
+import { SafeImage } from "@/components/SafeImage";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -25,17 +25,15 @@ export default async function ProductPage({ params }: Params) {
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <div className="space-y-3">
-        <div className="aspect-square overflow-hidden rounded-lg border border-stone bg-surface">
-          {p.images[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" />
-          ) : <Placeholder name={p.name} />}
+        <div className="relative aspect-square overflow-hidden rounded-lg border border-stone bg-surface">
+          <SafeImage src={p.images[0]} alt={p.name} sizes="(min-width: 768px) 50vw, 100vw" priority />
         </div>
         {p.images.length > 1 && (
           <div className="grid grid-cols-4 gap-3">
             {p.images.slice(1).map((u) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={u} src={u} alt="" className="aspect-square rounded border border-stone object-cover" />
+              <div key={u} className="relative aspect-square overflow-hidden rounded border border-stone">
+                <SafeImage src={u} alt="" sizes="15vw" className="transition-transform duration-500 hover:scale-110" />
+              </div>
             ))}
           </div>
         )}
@@ -52,7 +50,7 @@ export default async function ProductPage({ params }: Params) {
         <p className={`mt-1 text-sm ${out ? "text-danger" : "text-success"}`}>{out ? "স্টক শেষ" : "স্টকে আছে"}</p>
         {p.description && <p className="mt-6 max-w-prose text-muted">{p.description}</p>}
         <div className="mt-6 flex flex-wrap gap-3">
-          <button disabled={out} className="h-12 bg-accent px-8 font-medium text-ink disabled:cursor-not-allowed disabled:opacity-40">
+          <button disabled={out} className="h-12 bg-accent px-8 font-medium text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0">
             কার্টে রাখুন
           </button>
           <a href="https://wa.me/" className="grid h-12 place-items-center border border-ink px-6">হোয়াটসঅ্যাপে জানুন</a>
