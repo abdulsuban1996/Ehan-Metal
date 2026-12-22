@@ -4,7 +4,7 @@ const nav = [
   { href: "/products", label: "প্রোডাক্ট" },
   { href: "/about", label: "আমাদের সম্পর্কে" },
   { href: "/contact", label: "যোগাযোগ" },
-  { href: "/showroom", label: "শোরুম" },
+  { href: "/contact", label: "শোরুম" },
 ];
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -23,9 +23,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             ))}
           </nav>
           <div className="flex items-center gap-1">
-            <Link href="/search" className="grid h-11 min-w-11 place-items-center text-sm hover:text-accent">
-              খুঁজুন
-            </Link>
             <Link href="/cart" className="grid h-11 min-w-11 place-items-center text-sm hover:text-accent">
               কার্ট
             </Link>

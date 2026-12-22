@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCategories, getProducts, toBn, PAGE_SIZE } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 
-type SP = { category?: string; sort?: string; min?: string; max?: string; stock?: string; page?: string };
+type SP = { space?: string; category?: string; sort?: string; min?: string; max?: string; stock?: string; page?: string };
 
 export const metadata = { title: "প্রোডাক্ট | এহান মেটাল" };
 
@@ -12,7 +12,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
   const [cats, { items, total }] = await Promise.all([
     getCategories(),
     getProducts({
-      category: sp.category, sort: sp.sort, page, inStock: sp.stock === "1",
+      category: sp.category, space: sp.space, sort: sp.sort, page, inStock: sp.stock === "1",
       min: sp.min ? Number(sp.min) : undefined, max: sp.max ? Number(sp.max) : undefined,
     }),
   ]);

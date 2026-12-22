@@ -34,7 +34,7 @@ const demo: Product[] = [
   brand: demoBrand, category: cats[ci as number], images: [], is_featured: i < 4,
 }));
 
-type Filters = { category?: string; brand?: string; min?: number; max?: number; inStock?: boolean; sort?: string; page?: number };
+type Filters = { space?: string; category?: string; brand?: string; min?: number; max?: number; inStock?: boolean; sort?: string; page?: number };
 export const PAGE_SIZE = 12;
 
 export async function getCategories(): Promise<Category[]> {
@@ -51,7 +51,7 @@ export async function getBrands(): Promise<Brand[]> {
   return data ?? [];
 }
 
-const SELECT = "id,name,slug,description,specs,price,sale_price,stock,is_featured,brand:brands(id,name,slug),category:categories(id,name,slug,image_url),product_images(url,sort_order)";
+const SELECT = "id,name,slug,description,specs,price,sale_price,stock,is_featured,space,brand:brands(id,name,slug),category:categories(id,name,slug,image_url),product_images(url,sort_order)";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const shape = (r: any): Product => ({
   ...r,
@@ -62,7 +62,7 @@ const shape = (r: any): Product => ({
 export async function getProducts(f: Filters = {}): Promise<{ items: Product[]; total: number }> {
   const page = Math.max(1, f.page ?? 1);
   if (!hasSupabase()) {
-    let l = demo.filter((p) => (!f.category || p.category?.slug === f.category) && (!f.inStock || p.stock > 0)
+    let l = demo.filter((p) => (!f.space || true) && (!f.category || p.category?.slug === f.category) && (!f.inStock || p.stock > 0)
       && (f.min == null || (p.sale_price ?? p.price) >= f.min) && (f.max == null || (p.sale_price ?? p.price) <= f.max));
     if (f.sort === "price_asc") l = [...l].sort((a, b) => a.price - b.price);
     if (f.sort === "price_desc") l = [...l].sort((a, b) => b.price - a.price);
@@ -72,6 +72,7 @@ export async function getProducts(f: Filters = {}): Promise<{ items: Product[]; 
   const sb = await createClient();
   let q = sb.from("products").select(f.category ? SELECT.replace("category:categories(", "category:categories!inner(") : SELECT, { count: "exact" }).eq("is_active", true);
   if (f.category) q = q.eq("category.slug", f.category);
+  if (f.space) q = q.contains("space", [f.space]);
   if (f.inStock) q = q.gt("stock", 0);
   if (f.min != null) q = q.gte("price", f.min);
   if (f.max != null) q = q.lte("price", f.max);
