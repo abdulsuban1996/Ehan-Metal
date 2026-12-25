@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProduct, taka } from "@/lib/catalog";
 import { SafeImage } from "@/components/SafeImage";
+import { AddToCart } from "@/components/AddToCart";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -49,11 +50,9 @@ export default async function ProductPage({ params }: Params) {
         </p>
         <p className={`mt-1 text-sm ${out ? "text-danger" : "text-success"}`}>{out ? "স্টক শেষ" : "স্টকে আছে"}</p>
         {p.description && <p className="mt-6 max-w-prose text-muted">{p.description}</p>}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button disabled={out} className="h-12 bg-accent px-8 font-medium text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0">
-            কার্টে রাখুন
-          </button>
-          <a href="https://wa.me/" className="grid h-12 place-items-center border border-ink px-6">হোয়াটসঅ্যাপে জানুন</a>
+        <AddToCart className="mt-6" item={{ id: p.id, slug: p.slug, name: p.name, price: p.sale_price ?? p.price, image: p.images[0] ?? null, stock: p.stock }} />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href="https://wa.me/" className="grid h-12 place-items-center border border-ink px-6 transition hover:bg-ink hover:text-paper">হোয়াটসঅ্যাপে জানুন</a>
         </div>
         {Object.keys(p.specs ?? {}).length > 0 && (
           <table className="mt-10 w-full text-sm">

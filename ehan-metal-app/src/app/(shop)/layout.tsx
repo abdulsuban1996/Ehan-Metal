@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CartProvider } from "@/components/CartProvider";
+import { CartLink } from "@/components/CartLink";
 
 const nav = [
   { href: "/products", label: "প্রোডাক্ট" },
@@ -9,7 +11,7 @@ const nav = [
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <CartProvider>
       <header className="bg-ink text-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link href="/" className="font-display text-2xl tracking-[0.2em] uppercase">
@@ -23,9 +25,8 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             ))}
           </nav>
           <div className="flex items-center gap-1">
-            <Link href="/cart" className="grid h-11 min-w-11 place-items-center text-sm hover:text-accent">
-              কার্ট
-            </Link>
+            <Link href="/account/orders" className="hidden h-11 items-center px-2 text-sm hover:text-accent sm:grid">অ্যাকাউন্ট</Link>
+            <CartLink />
           </div>
         </div>
       </header>
@@ -48,6 +49,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <p className="text-sm text-stone">শোরুমের ঠিকানা ও ফোন নম্বর সেটিংস থেকে যোগ করা হবে।</p>
         </div>
       </footer>
-    </>
+    </CartProvider>
   );
 }

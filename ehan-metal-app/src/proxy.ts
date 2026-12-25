@@ -40,6 +40,13 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  if (path.startsWith("/account") && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
+
   return response;
 }
 
