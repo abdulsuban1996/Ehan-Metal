@@ -28,18 +28,24 @@ function LoginForm() {
     e.preventDefault();
     setError("");
     setInfo("");
+    const cleanEmail = email.trim();
     if (signup) {
       const { data, error } = await createClient().auth.signUp({
-        email, password,
+        email: cleanEmail, password,
         options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
       });
-      if (error) return setError("অ্যাকাউন্ট তৈরি হয়নি। ইমেইল সঠিক আছে কিনা দেখুন ও পাসওয়ার্ড ৬ অক্ষরের বেশি রাখুন।");
+      if (error) return setError(`অ্যাকাউন্ট তৈরি হয়নি: ${error.message}`);
       if (!data.session) return setInfo("আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন।");
       await go();
       return;
     }
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
-    if (error) return setError("ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।");
+    const { error } = await createClient().auth.signInWithPassword({ email: cleanEmail, password });
+    if (error) {
+      const msg = error.message === "Invalid login credentials"
+        ? "ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।"
+        : `লগইন করা যায়নি: ${error.message}`;
+      return setError(msg);
+    }
     await go();
   }
 
