@@ -7,7 +7,17 @@ import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
   const params = useSearchParams();
-  const next = params.get("next") ?? "/";
+  const rawNext = params.get("next") ?? "/";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+
+  // Owner and staff land on the admin dashboard automatically.
+  async function go() {
+    if (next !== "/") return (window.location.href = next);
+    const sb = createClient();
+    const { data: { user } } = await sb.auth.getUser();
+    const { data: p } = user ? await sb.from("profiles").select("role").eq("id", user.id).maybeSingle() : { data: null };
+    window.location.href = p?.role === "owner" || p?.role === "staff" ? "/admin" : "/";
+  }
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,12 +35,12 @@ function LoginForm() {
       });
       if (error) return setError("অ্যাকাউন্ট তৈরি হয়নি। ইমেইল সঠিক আছে কিনা দেখুন ও পাসওয়ার্ড ৬ অক্ষরের বেশি রাখুন।");
       if (!data.session) return setInfo("আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন।");
-      window.location.href = next;
+      await go();
       return;
     }
     const { error } = await createClient().auth.signInWithPassword({ email, password });
     if (error) return setError("ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।");
-    window.location.href = next;
+    await go();
   }
 
   async function google() {
